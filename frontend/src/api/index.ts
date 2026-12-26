@@ -50,7 +50,8 @@ export const api = {
     }),
   replayFitbitDemo: () => request.post('/api/health/replay-demo'),
   searchFoods: (keyword = '') => request.get('/api/health/foods', { params: { keyword } }),
-  listDiet: () => request.get('/api/health/diet'),
+  listDiet: (record_date?: string) =>
+    request.get('/api/health/diet', { params: record_date ? { record_date } : {} }),
   addDiet: (data: Record<string, any>) => request.post('/api/health/diet', data),
   deleteDiet: (id: number) => request.delete(`/api/health/diet/${id}`),
 

@@ -114,6 +114,8 @@
 
       <div v-else-if="!camOpen" class="food-empty-tip">
         支持拍摄或上传任意中餐/健身餐照片（白米饭、番茄炒蛋、鸡胸肉、西兰花、牛肉面、麻辣烫、香蕉、汉堡、拿铁等 76 类），纯本地 ONNX 毫秒级识别并自动估算餐盘份量与热量。
+        <br />
+        <small style="color: #0369a1">提示：当前模型面向单主体菜品识别，建议单道菜居中拍摄；多菜餐盘可分次拍摄录入以获得更高准确度。</small>
       </div>
     </div>
 
@@ -185,8 +187,19 @@
       <!-- 今日饮食记录 + 三大营养素环形占比图 -->
       <div class="panel-card">
         <div class="card-head">
-          <span class="card-title">今日饮食热量与三大营养素供能占比</span>
-          <span class="diet-total">已录入：<strong>{{ totalDietKcal }}</strong> kcal</span>
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+            <span class="card-title">饮食热量与三大营养素供能占比</span>
+            <el-date-picker
+              v-model="selectedDietDate"
+              type="date"
+              size="small"
+              value-format="YYYY-MM-DD"
+              :clearable="false"
+              style="width: 132px"
+              @change="onDietDateChange"
+            />
+          </div>
+          <span class="diet-total">当日合计：<strong>{{ totalDietKcal }}</strong> kcal</span>
         </div>
 
         <div class="diet-macro-wrap">
@@ -301,6 +314,14 @@ const foods = ref<any[]>([])
 const dietList = ref<any[]>([])
 const dailyMetrics = ref<any[]>([])
 const dietForm = ref({ meal_type: 'lunch', food_name: '水煮鸡胸肉', grams: 150 })
+const getTodayStr = () => {
+  const now = new Date()
+  const y = now.getFullYear()
+  const m = String(now.getMonth() + 1).padStart(2, '0')
+  const d = String(now.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+const selectedDietDate = ref(getTodayStr())
 
 // 拍照识食状态
 const foodEngineStatus = ref({ ready: false, catalog_size: 76 })
@@ -385,7 +406,7 @@ const loadAll = async () => {
     const [prof, foodRes, dietRes, metricsRes, statusRes]: any = await Promise.all([
       api.getProfile(),
       api.searchFoods(),
-      api.listDiet(),
+      api.listDiet(selectedDietDate.value),
       api.listDailyMetrics(28),
       api.getFoodEngineStatus()
     ])
@@ -437,18 +458,25 @@ const selectCandidate = (cand: any) => {
   adjustGrams.value = Math.max(20, Math.round((cand.default_serving_g * scale) / 5) * 5)
 }
 
+const onDietDateChange = async () => {
+  dietList.value = (await api.listDiet(selectedDietDate.value)) as any
+  await nextTick()
+  renderMacroChart()
+}
+
 const logRecognizedFood = async () => {
   if (!selectedCand.value) return
   await api.addDiet({
+    record_date: selectedDietDate.value,
     meal_type: scanMealType.value,
     food_name: selectedCand.value.name,
     grams: adjustGrams.value
   })
-  dietList.value = (await api.listDiet()) as any
+  dietList.value = (await api.listDiet(selectedDietDate.value)) as any
   dailyMetrics.value = (await api.listDailyMetrics(28)) as any
   await nextTick()
   renderMacroChart()
-  ElMessage.success(`已记入：${selectedCand.value.name} ${adjustGrams.value}g（${liveEstNutrition.value.calories} kcal）`)
+  ElMessage.success(`已记入(${selectedDietDate.value})：${selectedCand.value.name} ${adjustGrams.value}g（${liveEstNutrition.value.calories} kcal）`)
 }
 
 const openFoodCamera = async () => {
@@ -498,8 +526,8 @@ const saveProfile = async () => {
 
 const addDiet = async () => {
   if (!dietForm.value.food_name) return
-  await api.addDiet(dietForm.value)
-  dietList.value = (await api.listDiet()) as any
+  await api.addDiet({ ...dietForm.value, record_date: selectedDietDate.value })
+  dietList.value = (await api.listDiet(selectedDietDate.value)) as any
   dailyMetrics.value = (await api.listDailyMetrics(28)) as any
   await nextTick()
   renderMacroChart()
@@ -508,7 +536,7 @@ const addDiet = async () => {
 
 const delDiet = async (id: number) => {
   await api.deleteDiet(id)
-  dietList.value = (await api.listDiet()) as any
+  dietList.value = (await api.listDiet(selectedDietDate.value)) as any
   dailyMetrics.value = (await api.listDailyMetrics(28)) as any
   await nextTick()
   renderMacroChart()

@@ -39,7 +39,7 @@
       <header class="topbar">
         <div class="topbar-left">
           <span class="crumb-title">{{ currentTitle }}</span>
-          <el-tag size="small" type="success" effect="plain" round>B/S 跨端 Web 架构</el-tag>
+          <el-tag size="small" type="success" effect="plain" round class="arch-tag">B/S 跨端 Web 架构</el-tag>
         </div>
         <div class="topbar-right">
           <div class="user-chip" v-if="profile">
@@ -301,22 +301,53 @@ watch(() => route.path, loadProfile)
 
 @media (max-width: 900px) {
   .sidebar {
-    width: 66px;
-    padding: 16px 8px;
+    width: 62px;
+    padding: 16px 6px;
   }
   .brand-title,
   .brand-sub,
   .nav-item span,
   .nav-badge,
   .sidebar-footer,
-  .user-meta {
+  .user-meta,
+  .arch-tag {
     display: none;
   }
   .topbar {
-    padding: 0 14px;
+    padding: 0 12px;
+    height: 54px;
+  }
+  .crumb-title {
+    font-size: 14px;
   }
   .content-area {
-    padding: 14px;
+    padding: 12px;
+  }
+}
+
+@media (max-width: 520px) {
+  .sidebar {
+    width: 50px;
+    padding: 12px 4px;
+  }
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+  }
+  .nav-item {
+    justify-content: center;
+    padding: 10px 4px;
+  }
+  .topbar-left {
+    max-width: 55%;
+    overflow: hidden;
+  }
+  .crumb-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .avatar {
+    display: none;
   }
 }
 </style>

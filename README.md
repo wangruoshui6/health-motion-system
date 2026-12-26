@@ -1,5 +1,7 @@
 # 个人健康管理与运动分析系统的设计与实现（HealthMotion Lab v3.0）
 
+[![CI](https://github.com/wangruoshui6/health-motion-system/actions/workflows/ci.yml/badge.svg)](https://github.com/wangruoshui6/health-motion-system/actions/workflows/ci.yml)
+
 > 面向无专用穿戴硬件场景的 **B/S 跨端 Web 系统** —— 集成 **视觉运动姿态分析**、**本地多模态拍照食物热量识别**、**运动生理负荷建模与孤立森林健康风险预警** 三大纯本地智能引擎（零黑盒大模型 API 套壳）。
 
 ## 核心功能亮点
