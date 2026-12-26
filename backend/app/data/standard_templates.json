@@ -1,0 +1,67 @@
+{
+  "squat": {
+    "name": "标准深蹲",
+    "primary_angle_name": "膝关节夹角",
+    "secondary_angle_name": "躯干前倾角",
+    "mets": 5.5,
+    "ideal_range": [75, 172],
+    "mode_type": "rep",
+    "camera_hint": "侧面机位",
+    "template_curve": [
+      172, 169, 162, 151, 138, 124, 110, 97, 88, 82,
+      79, 81, 87, 96, 108, 122, 137, 152, 164, 171
+    ]
+  },
+  "pushup": {
+    "name": "标准俯卧撑",
+    "primary_angle_name": "肘关节夹角",
+    "secondary_angle_name": "身体直线角",
+    "mets": 6.0,
+    "ideal_range": [78, 168],
+    "mode_type": "rep",
+    "camera_hint": "侧面机位",
+    "template_curve": [
+      168, 164, 156, 144, 131, 117, 104, 92, 83, 79,
+      78, 82, 90, 102, 116, 131, 145, 157, 165, 168
+    ]
+  },
+  "curl": {
+    "name": "标准哑铃弯举",
+    "primary_angle_name": "肘关节夹角",
+    "secondary_angle_name": "肘部偏移比(%)",
+    "mets": 4.2,
+    "ideal_range": [42, 162],
+    "mode_type": "rep",
+    "camera_hint": "侧面机位",
+    "template_curve": [
+      162, 157, 148, 134, 118, 101, 84, 68, 54, 45,
+      42, 46, 56, 71, 88, 106, 124, 140, 154, 161
+    ]
+  },
+  "jumping_jack": {
+    "name": "标准开合跳",
+    "primary_angle_name": "双臂展开角",
+    "secondary_angle_name": "双脚开距比",
+    "mets": 8.0,
+    "ideal_range": [18, 155],
+    "mode_type": "rep",
+    "camera_hint": "正面机位",
+    "template_curve": [
+      20, 32, 52, 76, 102, 125, 142, 152, 156, 154,
+      146, 132, 112, 88, 66, 46, 30, 22, 19, 20
+    ]
+  },
+  "plank": {
+    "name": "标准平板支撑",
+    "primary_angle_name": "身体直线角",
+    "secondary_angle_name": "肘支撑夹角",
+    "mets": 3.8,
+    "ideal_range": [162, 180],
+    "mode_type": "hold",
+    "camera_hint": "侧面机位",
+    "template_curve": [
+      176, 177, 176, 175, 176, 177, 176, 176, 175, 176,
+      177, 176, 175, 176, 177, 176, 176, 175, 176, 176
+    ]
+  }
+}
