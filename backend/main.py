@@ -1,6 +1,8 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from pathlib import Path
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api import alerts, auth, dashboard, food_vision, health_data, pose_analysis, workout_track
@@ -55,3 +57,26 @@ app.include_router(alerts.router)
 @app.get("/api/health-check")
 def health_check():
     return {"status": "ok", "system": "个人健康管理与运动分析系统"}
+
+
+# 单端口生产/公网穿透模式：自动托管 frontend/dist 静态资源与 SPA 路由回退
+FRONTEND_DIST = Path(__file__).resolve().parents[1] / "frontend" / "dist"
+if (FRONTEND_DIST / "assets").is_dir():
+    app.mount(
+        "/assets",
+        StaticFiles(directory=str(FRONTEND_DIST / "assets")),
+        name="frontend-assets",
+    )
+
+
+@app.get("/{full_path:path}")
+def serve_vue_spa(full_path: str):
+    if full_path.startswith("api/") or full_path.startswith("media/"):
+        raise HTTPException(status_code=404, detail="Not Found")
+    if not (FRONTEND_DIST / "index.html").is_file():
+        return {"message": "后端运行正常，请先构建前端或访问 http://127.0.0.1:5173"}
+    if full_path:
+        candidate = (FRONTEND_DIST / full_path).resolve()
+        if candidate.is_file() and FRONTEND_DIST.resolve() in candidate.parents:
+            return FileResponse(str(candidate))
+    return FileResponse(str(FRONTEND_DIST / "index.html"))
